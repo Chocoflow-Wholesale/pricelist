@@ -9,7 +9,8 @@
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f4f1ed; color: #222; padding-bottom: 95px; }
   .header { background: #3b1e14; color: #fff; text-align: center; padding: 20px 15px; }
   .header h1 { font-size: 22px; letter-spacing: 0.5px; margin-bottom: 6px; }
-  .header p { font-size: 13px; color: #e0c8b0; margin-bottom: 10px; }
+  .header p { font-size: 13px; color: #e0c8b0; margin-bottom: 8px; }
+  .company-meta { font-size: 12px; color: #f5e6d8; margin-bottom: 12px; line-height: 1.5; }
   .wa-badge { display: inline-block; background: #25D366; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; }
   .search-box { position: sticky; top: 0; background: #fff; padding: 10px 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); z-index: 90; }
   .search-box input { width: 100%; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; outline: none; }
@@ -18,8 +19,9 @@
   .cat-pill { background: #efe9e3; color: #3b1e14; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; }
   .container { max-width: 750px; margin: 0 auto; padding: 10px 15px; }
   .cat-title { background: #3b1e14; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 15px; font-weight: bold; margin: 18px 0 10px; text-transform: uppercase; }
-  .product-row { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  .prod-info { flex: 1; padding-right: 10px; }
+  .product-row { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .prod-img { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid #eee; flex-shrink: 0; }
+  .prod-info { flex: 1; padding-right: 6px; }
   .prod-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; color: #111; }
   .prod-price { font-weight: bold; color: #2e7d32; font-size: 15px; }
   .unit-label { font-weight: normal; color: #777; font-size: 12px; }
@@ -27,6 +29,7 @@
   .qty-btn { width: 32px; height: 32px; border: none; border-radius: 6px; background: #efe9e3; color: #3b1e14; font-size: 18px; font-weight: bold; cursor: pointer; }
   .qty-btn.plus { background: #3b1e14; color: #fff; }
   .qty-input { width: 48px; height: 32px; text-align: center; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-weight: bold; }
+  .footer-info { text-align: center; padding: 25px 15px; color: #666; font-size: 12px; line-height: 1.6; }
   .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #3b1e14; color: #fff; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.15); z-index: 100; }
   .cart-summary { font-size: 13px; }
   .cart-total { font-size: 17px; font-weight: bold; color: #a5d6a7; display: block; margin-top: 2px; }
@@ -50,7 +53,8 @@
 <div class="header">
   <h1>CHOCOFLOW WHOLESALE LTD</h1>
   <p>Select case quantities below & send your order via WhatsApp</p>
-  <a class="wa-badge" href="https://wa.me/447411159819" target="_blank">WhatsApp / Tel: +44 7411 159819</a>
+  <div class="company-meta" id="headerMeta"></div>
+  <a class="wa-badge" id="waTopLink" href="#" target="_blank">WhatsApp / Tel: +44 7411 159819</a>
 </div>
 
 <div class="search-box">
@@ -59,6 +63,11 @@
 
 <div class="cat-nav" id="catNav"></div>
 <div class="container" id="catalogueContainer"><div class="loading">Loading latest prices...</div></div>
+
+<div class="footer-info" id="footerMeta">
+  <strong>CHOCOFLOW WHOLESALE LTD</strong><br>
+  WhatsApp / Tel: +44 7411 159819
+</div>
 
 <div class="bottom-bar">
   <div class="cart-summary">
@@ -90,7 +99,12 @@
 </div>
 
 <script>
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ5V_C3Lzxjo0wx0ycNNRIyVajUVQi0_iyR4Jt74ri1npR4-nJf0EHr1bPxdl3snd8AIi4hRkao8tC/pub?output=csv";
+const SHEET_ID = "2PACX-1vTZ5V_C3Lzxjo0wx0ycNNRIyVajUVQi0_iyR4Jt74ri1npR4-nJf0EHr1bPxdl3snd8AIi4hRkao8tC";
+const WA_PHONE = "447411159819";
+const SHEET_CSV_URL = "https://" + "docs." + "google.com" + "/spreadsheets/d/e/" + SHEET_ID + "/pub?output=csv";
+
+document.getElementById('waTopLink').href = "https://" + "wa.me/" + WA_PHONE;
+
 let products = [];
 let cart = {};
 
@@ -116,17 +130,31 @@ async function loadCatalogue() {
     const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
     const csvText = await res.text();
     const rows = parseCSV(csvText);
+
+    if (rows.length > 1) {
+      const compAddr = rows[1][6] || '';
+      const compEmail = rows[1][7] || '';
+      let metaLines = [];
+      if (compAddr) metaLines.push("📍 " + compAddr);
+      if (compEmail) metaLines.push("✉️ " + compEmail);
+      if (metaLines.length > 0) {
+        document.getElementById('headerMeta').innerHTML = metaLines.join(" &nbsp;|&nbsp; ");
+        document.getElementById('footerMeta').innerHTML = `<strong>CHOCOFLOW WHOLESALE LTD</strong><br>${metaLines.join("<br>")}<br>WhatsApp / Tel: +44 7411 159819`;
+      }
+    }
+
     const grouped = {};
     for (let i = 1; i < rows.length; i++) {
-      const [cat, name, priceStr, avail] = rows[i];
+      const [cat, name, priceStr, avail, imgUrl] = rows[i];
       if (!name || !priceStr) continue;
       if (avail && avail.toLowerCase() === 'no') continue;
       const category = cat || 'OTHER';
       const price = parseFloat(priceStr.replace(/[^0-9.]/g, '')) || 0;
       const id = 'item_' + i;
-      products.push({ id, category, name, price });
+      const image = (imgUrl && imgUrl.startsWith('http')) ? imgUrl.trim() : '';
+      products.push({ id, category, name, price, image });
       if (!grouped[category]) grouped[category] = [];
-      grouped[category].push({ id, name, price });
+      grouped[category].push({ id, name, price, image });
     }
     renderCatalogue(grouped);
   } catch (e) {
@@ -143,8 +171,10 @@ function renderCatalogue(grouped) {
     nav.innerHTML += `<a href="#${catId}" class="cat-pill">${cat}</a>`;
     let html = `<div class="cat-section" id="${catId}"><div class="cat-title">${cat}</div>`;
     grouped[cat].forEach(p => {
+      const imgTag = p.image ? `<img src="${p.image}" alt="${p.name}" class="prod-img" onerror="this.style.display='none'">` : '';
       html += `
         <div class="product-row" data-search="${(cat + ' ' + p.name).toLowerCase()}">
+          ${imgTag}
           <div class="prod-info">
             <div class="prod-title">${p.name}</div>
             <div class="prod-price">£${p.price.toFixed(2)} <span class="unit-label">/ case</span></div>
@@ -237,7 +267,7 @@ function sendWhatsApp() {
     msg += `• ${cart[k]}x ${p.name} (£${sub.toFixed(2)})\n`;
   });
   msg += `\n*Total Cases:* ${cases}\n*Estimated Total:* £${total.toFixed(2)}`;
-  window.open(`https://wa.me/447411159819?text=${encodeURIComponent(msg)}`, '_blank');
+window.open("https://" + "wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg), '_blank');
 }
 
 loadCatalogue();
