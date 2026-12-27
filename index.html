@@ -50,7 +50,7 @@
 <div class="header">
   <h1>CHOCOFLOW WHOLESALE LTD</h1>
   <p>Select case quantities below & send your order via WhatsApp</p>
-  <a class="wa-badge" href="https://wa.me" target="_blank">WhatsApp / Tel: +44 7411 159819</a>
+  <a class="wa-badge" href="https://wa.me/447411159819" target="_blank">WhatsApp / Tel: +44 7411 159819</a>
 </div>
 
 <div class="search-box">
@@ -237,7 +237,7 @@ function sendWhatsApp() {
     msg += `• ${cart[k]}x ${p.name} (£${sub.toFixed(2)})\n`;
   });
   msg += `\n*Total Cases:* ${cases}\n*Estimated Total:* £${total.toFixed(2)}`;
-  window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://wa.me/447411159819?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 loadCatalogue();
